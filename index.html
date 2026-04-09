@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Przemek Nowak — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --ui: #999;
+  --ui-dim: #666;
+  --ui-faint: #444;
+  --chrome: #1a1a1a;
+  --font: 'Inter', -apple-system, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { background: #000; font-family: var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+
+::-webkit-scrollbar { width: 0; }
+
+/* ── TOPBAR — thin, utilitarian ── */
+header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  height: 40px;
+  background: var(--chrome);
+  border-bottom: 1px solid #2a2a2a;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 32px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--ui-dim);
+}
+
+header .name {
+  color: var(--ui);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-right: auto;
+}
+
+header a {
+  color: var(--ui-dim);
+  text-decoration: none;
+  transition: color 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+header a:hover, header a.active { color: #fff; }
+
+header .sep {
+  width: 1px;
+  height: 14px;
+  background: #333;
+}
+
+/* ── SIDEBAR INDEX ── */
+.sidebar {
+  position: fixed;
+  left: 0; top: 40px; bottom: 0;
+  width: 44px;
+  background: var(--chrome);
+  border-right: 1px solid #2a2a2a;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.sidebar a {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ui-faint);
+  text-decoration: none;
+  transition: color 0.2s;
+  padding: 8px 0;
+}
+.sidebar a:hover, .sidebar a.active { color: #fff; }
+
+/* ── MAIN CONTENT AREA ── */
+main {
+  margin-left: 44px;
+  padding-top: 40px;
+}
+
+/* ── PROJECT SECTION ── */
+.project {
+  position: relative;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s, transform 0.5s;
+}
+.project.visible { opacity: 1; transform: translateY(0); }
+
+/* ── PROJECT LABEL BAR — the UI seam ── */
+.project-bar {
+  position: sticky;
+  top: 40px;
+  z-index: 50;
+  background: var(--chrome);
+  border-bottom: 1px solid #2a2a2a;
+  border-top: 1px solid #2a2a2a;
+  padding: 10px 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ui-dim);
+}
+
+.project-bar .bar-idx {
+  color: var(--ui-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.project-bar .bar-title {
+  color: var(--ui);
+  font-weight: 500;
+}
+
+.project-bar .bar-tags {
+  margin-left: auto;
+  display: flex;
+  gap: 16px;
+  color: var(--ui-faint);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+/* ── CONTENT ZONE — brand-colored canvas ── */
+.canvas {
+  padding: 20px;
+}
+
+.masonry {
+  columns: 3;
+  column-gap: 10px;
+}
+
+.brick {
+  break-inside: avoid;
+  margin-bottom: 10px;
+  border-radius: 3px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.brick img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.25, 0, 0.15, 1);
+}
+
+.brick:hover img {
+  transform: scale(1.015);
+}
+
+/* ── BRAND CANVASES ── */
+.canvas--herba { background: #eae5da; }
+.canvas--logos { background: #e0e0e0; }
+.canvas--modernizm { background: #111; }
+.canvas--rocaille { background: #0a0a0a; }
+
+/* Logos — equal-height row */
+.logo-row {
+  display: flex;
+  gap: 10px;
+  max-width: 1200px;
+  margin: 0 auto;
+  align-items: stretch;
+}
+
+.logo-card {
+  flex: 1;
+  border-radius: 3px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.logo-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  transition: transform 0.4s cubic-bezier(0.25, 0, 0.15, 1);
+}
+
+.logo-card:hover img { transform: scale(1.02); }
+
+/* ── LIGHTBOX ── */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0,0,0,0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  cursor: zoom-out;
+}
+.lightbox.active { opacity: 1; pointer-events: all; }
+
+.lightbox img {
+  max-width: 92vw;
+  max-height: 92vh;
+  object-fit: contain;
+  transform: scale(0.96);
+  transition: transform 0.35s cubic-bezier(0.25, 0, 0.15, 1);
+}
+.lightbox.active img { transform: scale(1); }
+
+.lb-btn {
+  position: absolute;
+  border: none;
+  background: none;
+  color: #555;
+  cursor: pointer;
+  transition: color 0.2s;
+  font-family: var(--font);
+}
+.lb-btn:hover { color: #fff; }
+
+.lb-close {
+  top: 12px; right: 20px;
+  font-size: 24px;
+}
+
+.lb-arr {
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 28px;
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+}
+.lb-prev { left: 12px; }
+.lb-next { right: 12px; }
+
+.lb-counter {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #444;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── MOBILE NAV DOTS ── */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 100;
+  height: 48px;
+  background: var(--chrome);
+  border-top: 1px solid #2a2a2a;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.mobile-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  text-decoration: none;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--ui-faint);
+  transition: color 0.2s;
+}
+.mobile-nav a.active { color: #fff; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .masonry { columns: 2; }
+  .logo-row { flex-direction: column; max-width: 480px; margin: 0 auto; }
+  .sidebar { display: none; }
+  main { margin-left: 0; }
+}
+
+@media (max-width: 560px) {
+  .masonry { columns: 1; }
+
+  header { height: 36px; padding: 0 16px; }
+  header .sep, header a { display: none; }
+  header .name { font-size: 10px; }
+
+  main { padding-top: 36px; padding-bottom: 48px; }
+
+  .project-bar {
+    top: 36px;
+    padding: 8px 14px;
+    gap: 12px;
+    font-size: 9px;
+  }
+  .project-bar .bar-tags { display: none; }
+
+  .canvas { padding: 8px; }
+  .masonry { column-gap: 6px; }
+  .brick { margin-bottom: 6px; }
+
+  .logo-row { max-width: 100%; gap: 6px; }
+  .logo-card { padding: 12px; }
+
+  .mobile-nav { display: flex; }
+
+  /* Lightbox mobile */
+  .lb-prev { left: 4px; }
+  .lb-next { right: 4px; }
+  .lb-arr { width: 48px; height: 48px; font-size: 24px; }
+  .lb-close { top: 8px; right: 12px; font-size: 28px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
+  .lb-counter { bottom: 10px; font-size: 9px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="name">Przemek Nowak</span>
+  <span class="sep"></span>
+  <a href="#modernizm">01</a>
+  <a href="#herba">02</a>
+  <a href="#rocaille">03</a>
+  <a href="#logos">04</a>
+</header>
+
+<div class="sidebar">
+  <a href="#modernizm">01</a>
+  <a href="#herba">02</a>
+  <a href="#rocaille">03</a>
+  <a href="#logos">04</a>
+</div>
+
+<main>
+
+<!-- ═══ 01 MODERNIZM ═══ -->
+<section class="project" id="modernizm">
+  <div class="project-bar">
+    <span class="bar-idx">01/04</span>
+    <span class="bar-title">Modernizm Wroc&#322;awski</span>
+    <div class="bar-tags">
+      <span>Event Branding</span>
+      <span>Posters</span>
+      <span>Social System</span>
+    </div>
+  </div>
+  <div class="canvas canvas--modernizm">
+    <div class="masonry">
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 194344.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 195144.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 215142.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 200514.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 195300.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 195459.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 195938.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 202546.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 202842.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 202854.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 214749.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 214813.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 214831.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 215042.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Modernizm/Zrzut ekranu 2026-04-09 195432.png" alt="" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 02 HERBA BOTANICA ═══ -->
+<section class="project" id="herba">
+  <div class="project-bar">
+    <span class="bar-idx">02/04</span>
+    <span class="bar-title">Herba Botanica</span>
+    <div class="bar-tags">
+      <span>Brand Book</span>
+      <span>Social Media</span>
+      <span>Typography</span>
+    </div>
+  </div>
+  <div class="canvas canvas--herba">
+    <div class="masonry">
+      <div class="brick"><img src="Herba Botanica/Zrzut ekranu 2026-04-09 160526.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Herba Botanica/Zrzut ekranu 2026-04-09 164120.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Herba Botanica/Zrzut ekranu 2026-04-09 185812.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Herba Botanica/Zrzut ekranu 2026-04-09 162810.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Herba Botanica/Zrzut ekranu 2026-04-09 162847.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Herba Botanica/Zrzut ekranu 2026-04-09 162837.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Herba Botanica/Zrzut ekranu 2026-04-09 162651.png" alt="" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 03 ROCAILLE ═══ -->
+<section class="project" id="rocaille">
+  <div class="project-bar">
+    <span class="bar-idx">03/04</span>
+    <span class="bar-title">Rocaille</span>
+    <div class="bar-tags">
+      <span>Corporate Identity</span>
+      <span>Stationery</span>
+      <span>Social Media</span>
+    </div>
+  </div>
+  <div class="canvas canvas--rocaille">
+    <div class="masonry">
+      <div class="brick"><img src="Rocaille/Zrzut ekranu 2026-04-09 215550.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Rocaille/Zrzut ekranu 2026-04-09 215419.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Rocaille/Zrzut ekranu 2026-04-09 200249.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Rocaille/Zrzut ekranu 2026-04-09 200241.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Rocaille/Zrzut ekranu 2026-04-09 201714.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Rocaille/Zrzut ekranu 2026-04-09 201720.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Rocaille/Zrzut ekranu 2026-04-09 201946.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Rocaille/Zrzut ekranu 2026-04-09 201726.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Rocaille/Zrzut ekranu 2026-04-09 215533.png" alt="" loading="lazy"></div>
+      <div class="brick"><img src="Rocaille/Zrzut ekranu 2026-04-09 215446.png" alt="" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 04 LOGO DESIGN ═══ -->
+<section class="project" id="logos">
+  <div class="project-bar">
+    <span class="bar-idx">04/04</span>
+    <span class="bar-title">Logo Design</span>
+    <div class="bar-tags">
+      <span>Logos</span>
+      <span>Mockups</span>
+      <span>Branding</span>
+    </div>
+  </div>
+  <div class="canvas canvas--logos">
+    <div class="logo-row">
+      <div class="logo-card"><img src="Logo design samples/5caf2008d46e9.jpg" alt="" loading="lazy"></div>
+      <div class="logo-card"><img src="Logo design samples/5cb7554f6a844 (1).png" alt="" loading="lazy"></div>
+      <div class="logo-card"><img src="Logo design samples/5cbf513d3cd29.jpg" alt="" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav">
+  <a href="#modernizm">01</a>
+  <a href="#herba">02</a>
+  <a href="#rocaille">03</a>
+  <a href="#logos">04</a>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lb">
+  <button class="lb-btn lb-close">&times;</button>
+  <button class="lb-btn lb-arr lb-prev">&#8249;</button>
+  <button class="lb-btn lb-arr lb-next">&#8250;</button>
+  <img src="" alt="">
+  <div class="lb-counter"></div>
+</div>
+
+<script>
+// Reveal
+const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } }), { threshold: 0.04 });
+document.querySelectorAll('.project').forEach(p => obs.observe(p));
+
+// Active indicators
+const sects = document.querySelectorAll('.project');
+const hLinks = document.querySelectorAll('header a');
+const sLinks = document.querySelectorAll('.sidebar a');
+const mLinks = document.querySelectorAll('.mobile-nav a');
+const aObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      const sel = `[href="#${id}"]`;
+      hLinks.forEach(l => l.classList.toggle('active', l.matches(sel)));
+      sLinks.forEach(l => l.classList.toggle('active', l.matches(sel)));
+      mLinks.forEach(l => l.classList.toggle('active', l.matches(sel)));
+    }
+  });
+}, { threshold: 0.2 });
+sects.forEach(s => aObs.observe(s));
+
+// Lightbox
+const lb = document.getElementById('lb');
+const lbImg = lb.querySelector('img');
+const lbCtr = lb.querySelector('.lb-counter');
+const imgs = [...document.querySelectorAll('.brick img, .logo-card img')];
+let ci = 0;
+
+function show(i) { ci = i; lbImg.src = imgs[i].src; lbCtr.textContent = (i+1) + ' / ' + imgs.length; lb.classList.add('active'); document.body.style.overflow = 'hidden'; }
+function hide() { lb.classList.remove('active'); document.body.style.overflow = ''; }
+function go(d) { show((ci + d + imgs.length) % imgs.length); }
+
+imgs.forEach((img, i) => (img.closest('.brick') || img.closest('.logo-card')).addEventListener('click', () => show(i)));
+lb.querySelector('.lb-close').addEventListener('click', hide);
+lb.querySelector('.lb-prev').addEventListener('click', e => { e.stopPropagation(); go(-1); });
+lb.querySelector('.lb-next').addEventListener('click', e => { e.stopPropagation(); go(1); });
+lb.addEventListener('click', e => { if (e.target === lb) hide(); });
+document.addEventListener('keydown', e => {
+  if (!lb.classList.contains('active')) return;
+  if (e.key === 'Escape') hide();
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'ArrowRight') go(1);
+});
+
+// Swipe support for lightbox
+let tx = 0, ty = 0, swiping = false;
+lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; swiping = true; }, { passive: true });
+lb.addEventListener('touchmove', e => { /* let default scroll if not in lightbox */ }, { passive: true });
+lb.addEventListener('touchend', e => {
+  if (!swiping || !lb.classList.contains('active')) return;
+  swiping = false;
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) < 40 || Math.abs(dy) > Math.abs(dx)) return;
+  if (dx < 0) go(1); else go(-1);
+});
+</script>
+
+</body>
+</html>
